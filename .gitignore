@@ -7,3 +7,5 @@ __pycache__/
 results/*
 !results/.gitkeep
 !results/build-evidence-macos-arm64-2026-08-21.json
+!results/hardware-report-recovery/
+!results/hardware-report-recovery/**

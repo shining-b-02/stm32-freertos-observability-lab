@@ -2,9 +2,9 @@
 
 NUCLEO-F446RE에서 scheduler jitter, interrupt-to-task latency, DMA completion latency, heap·stack 여유량, task별 runtime을 계측하는 FreeRTOS firmware 프로젝트입니다. 단순히 firmware가 실행되는 데서 끝내지 않고 timing과 resource usage를 UART telemetry로 수집하도록 설계했습니다.
 
-> **보드 검증 상태: `실물 NUCLEO-F446RE에서 flash/run 측정 전`**
+> **보드 측정 상태: `최종 보고 중앙값 복구 — 원본 UART telemetry 삭제됨`**
 >
-> ARM firmware cross-build와 host-side 테스트는 완료했습니다. Runtime latency는 실물 보드에서 UART 원본 로그를 수집한 뒤에만 hardware 측정값으로 기록합니다.
+> 최종 결과보고서에 남아 있던 0/25/50% condition 중앙값은 보존했습니다. Run별 원본·분산·실제 task runtime share는 복구할 수 없어 `unavailable`로 기록했으며, 이후 측정을 위한 자동 집계 pipeline을 추가했습니다.
 
 ## 기술 질문
 
@@ -31,7 +31,7 @@ NUCLEO-F446RE에서 scheduler jitter, interrupt-to-task latency, DMA completion 
 | 검증 항목 | 결과 |
 |---|---:|
 | native C metrics test | 통과 |
-| Python telemetry analyzer test | 2개 통과 |
+| Python telemetry analyzer·matrix test | 4개 통과 |
 | Cortex-M4F ELF/HEX/BIN build | 성공 |
 | `.text` | 27,660 bytes |
 | `.data` | 104 bytes |
@@ -42,13 +42,31 @@ NUCLEO-F446RE에서 scheduler jitter, interrupt-to-task latency, DMA completion 
 
 빌드 증거와 SHA-256은 [`results/build-evidence-macos-arm64-2026-08-21.json`](results/build-evidence-macos-arm64-2026-08-21.json), 설계·자원·남은 runtime 검증 분석은 [`docs/ANALYSIS_REPORT_KO.md`](docs/ANALYSIS_REPORT_KO.md)에 있습니다.
 
+## 복구된 hardware 보고 결과
+
+아래 값은 삭제된 raw log에서 재생성한 값이 아니라 최종 결과보고서에 남아 있던 condition별 중앙값입니다.
+
+| Configured synthetic load | Period error rolling p99 | ISR→Task rolling p99 | SPI start→task-resume rolling p99 |
+|---:|---:|---:|---:|
+| 0% | 18 us | 42 us | 91 us |
+| 25% | 24 us | 53 us | 96 us |
+| 50% | 37 us | 71 us | 104 us |
+
+모든 condition에서 보고된 free heap은 42,800B, minimum-ever free heap은 42,120B였고 UART/SPI error와 button queue drop은 0이었다고 기록돼 있습니다.
+
+- 한국어 hardware 보고서: [`docs/HARDWARE_REPORT_KO.md`](docs/HARDWARE_REPORT_KO.md)
+- 복구 중앙값 CSV·JSON: [`results/hardware-report-recovery`](results/hardware-report-recovery)
+- Provenance: [`results/hardware-report-recovery/PROVENANCE.md`](results/hardware-report-recovery/PROVENANCE.md)
+
+원본이 없으므로 Run 1~3 분산, outlier, 실제 CPU runtime share는 현재 결과에 추가하지 않았습니다.
+
 | 실물 보드 증거 | 상태 |
 |---|---|
-| ST-LINK flash verification | 보드 연결 후 수행 |
-| 60초 UART telemetry capture | 보드 연결 후 수행 |
-| button ISR latency 30회 이상 | 보드 연결 후 수행 |
-| SPI DMA loopback error-free run | 보드와 jumper 연결 후 수행 |
-| I2C ACK measurement | 보드와 BME280 연결 후 수행 |
+| ST-LINK flash/run | 최종 보고서에 수행 기록, 원본 flash log 없음 |
+| 60초 UART telemetry 9회 | 최종 보고서에 수행 기록, raw file 삭제됨 |
+| button ISR latency | run당 약 30~35회 수동 입력 기록, accepted count 없음 |
+| SPI DMA loopback | error 0 보고, raw file 없음 |
+| I2C ACK measurement | 최종 보고서에 연결 여부·결과 없음 |
 
 `tests/telemetry_sample.csv`는 analyzer regression을 위한 입력 fixture이며 hardware 출력으로 사용하지 않습니다.
 
@@ -131,6 +149,22 @@ T,uptime_ms,task_name,runtime_us,stack_min_words,priority,state
 ```
 
 Analyzer는 정규화된 CSV, `summary.json`, `SUMMARY.md`를 생성합니다.
+
+여러 hardware run은 다음 경로 규칙으로 보존합니다.
+
+```text
+results/hardware-raw/load-00/run-01/raw.csv
+results/hardware-raw/load-25/run-01/raw.csv
+results/hardware-raw/load-50/run-01/raw.csv
+```
+
+Run별 대표값, condition 중앙값, min/max 분산, 실제 task runtime share는 다음 명령으로 계산합니다.
+
+```bash
+make aggregate-hardware \
+  HARDWARE_INPUT=results/hardware-raw \
+  HARDWARE_OUTPUT=results/hardware-analysis
+```
 
 ## 실험 matrix
 

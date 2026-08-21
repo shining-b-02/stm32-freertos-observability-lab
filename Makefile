@@ -1,4 +1,7 @@
-.PHONY: test build build-evidence flash analyze clean
+HARDWARE_INPUT ?= results/hardware-raw
+HARDWARE_OUTPUT ?= results/hardware-analysis
+
+.PHONY: test build build-evidence flash analyze aggregate-hardware clean
 
 test:
 	./scripts/test_native.sh
@@ -18,6 +21,12 @@ flash:
 
 analyze:
 	python3 scripts/analyze_telemetry.py --input results/capture.csv --output results/report
+
+aggregate-hardware:
+	python3 scripts/aggregate_hardware_runs.py \
+		--input $(HARDWARE_INPUT) \
+		--output $(HARDWARE_OUTPUT) \
+		--warmup-ms 5000
 
 clean:
 	cmake -E remove_directory build

@@ -57,6 +57,35 @@ For each CPU load condition:
 7. reject the run if an acceptance criterion fails;
 8. compare the three accepted summaries without deleting unexpected results.
 
+## Evidence retention and reduction
+
+Store every accepted raw capture before analysis:
+
+```text
+results/hardware-raw/load-NN/run-NN/raw.csv
+```
+
+The matrix analyzer applies one fixed reduction policy:
+
+- discard metric snapshots before 5,000 ms uptime;
+- use the maximum rolling-p99 snapshot after warm-up as each run's tail value;
+- report the median of run-level values for each load condition;
+- report run-level minimum and maximum as dispersion;
+- compute task runtime share from the first and last cumulative runtime counter
+  for each task, divided by the total counter delta;
+- preserve `runs.csv`, `summary.csv`, `summary.json`, and `REPORT.md` together
+  with the raw captures.
+
+```bash
+make aggregate-hardware \
+  HARDWARE_INPUT=results/hardware-raw \
+  HARDWARE_OUTPUT=results/hardware-analysis
+```
+
+Condition medians alone cannot reconstruct per-run values, dispersion, or runtime
+share. If a raw capture is lost, mark those fields unavailable rather than
+generating replacement samples.
+
 ## Validity threats
 
 - DWT `CYCCNT` wraps approximately every 23.9 seconds at 180 MHz, but unsigned subtraction remains valid for the measured sub-second intervals.

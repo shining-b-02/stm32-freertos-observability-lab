@@ -1,0 +1,78 @@
+{
+  "environment_reported": {
+    "board": "NUCLEO-F446RE",
+    "build_system": "CMake + Ninja, Release",
+    "compiler": "Arm GNU Toolchain",
+    "firmware": "FreeRTOS",
+    "spi_loopback": "PB15 (SPI2 MOSI) to PB14 (SPI2 MISO)",
+    "uart": "ST-LINK Virtual COM Port, 115200 bps"
+  },
+  "evidence_status": {
+    "accepted_button_event_count": "unavailable",
+    "aggregation_code_used_for_historical_result": "unavailable",
+    "cpu_load_runtime_share": "unavailable",
+    "original_raw_telemetry": "deleted",
+    "per_run_dispersion": "unavailable",
+    "reported_condition_medians": "recovered"
+  },
+  "experiment_reported": {
+    "duration_seconds_per_run": 60,
+    "manual_button_events_per_run": "approximately 30 to 35",
+    "reported_runs_per_condition": 3,
+    "synthetic_load_targets_percent": [
+      0,
+      25,
+      50
+    ]
+  },
+  "provenance": {
+    "experiment_date": null,
+    "recovered_from": "user-supplied final report",
+    "recovery_date": "2026-08-21",
+    "source_document": "docs/HARDWARE_REPORT_KO.md"
+  },
+  "reported_medians": [
+    {
+      "button_drop": 0,
+      "configured_synthetic_load_percent": 0,
+      "free_heap_bytes": 42800,
+      "isr_to_task_rolling_p99_us": 42,
+      "minimum_ever_free_heap_bytes": 42120,
+      "scheduler_period_error_rolling_p99_us": 18,
+      "spi_start_to_task_resume_rolling_p99_us": 91,
+      "spi_err": 0,
+      "uart_err": 0
+    },
+    {
+      "button_drop": 0,
+      "configured_synthetic_load_percent": 25,
+      "free_heap_bytes": 42800,
+      "isr_to_task_rolling_p99_us": 53,
+      "minimum_ever_free_heap_bytes": 42120,
+      "scheduler_period_error_rolling_p99_us": 24,
+      "spi_start_to_task_resume_rolling_p99_us": 96,
+      "spi_err": 0,
+      "uart_err": 0
+    },
+    {
+      "button_drop": 0,
+      "configured_synthetic_load_percent": 50,
+      "free_heap_bytes": 42800,
+      "isr_to_task_rolling_p99_us": 71,
+      "minimum_ever_free_heap_bytes": 42120,
+      "scheduler_period_error_rolling_p99_us": 37,
+      "spi_start_to_task_resume_rolling_p99_us": 104,
+      "spi_err": 0,
+      "uart_err": 0
+    }
+  ],
+  "reported_stack_minimum_free_words_at_load_50_percent": {
+    "cpu-load": 125,
+    "event": 155,
+    "i2c-probe": 160,
+    "periodic": 180,
+    "spi-dma": 205,
+    "telemetry": 290
+  },
+  "schema_version": 1
+}

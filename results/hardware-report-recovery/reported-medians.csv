@@ -1,0 +1,4 @@
+configured_synthetic_load_percent,reported_run_count,scheduler_period_error_rolling_p99_reported_median_us,isr_to_task_rolling_p99_reported_median_us,spi_start_to_task_resume_rolling_p99_reported_median_us,free_heap_reported_bytes,minimum_ever_free_heap_reported_bytes,uart_err_reported,spi_err_reported,button_drop_reported,run_minimum,run_maximum,cpu_load_runtime_share_percent
+0,3,18,42,91,42800,42120,0,0,0,unavailable,unavailable,unavailable
+25,3,24,53,96,42800,42120,0,0,0,unavailable,unavailable,unavailable
+50,3,37,71,104,42800,42120,0,0,0,unavailable,unavailable,unavailable

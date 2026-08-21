@@ -16,7 +16,7 @@
 | ARM compiler | arm-none-eabi-gcc 16.2.0 |
 | target | STM32F446RE, Cortex-M4F, 180 MHz |
 
-현재 검증은 host test와 cross-compiled artifact를 대상으로 한다. 실물 NUCLEO-F446RE의 runtime 수치는 아직 포함하지 않는다.
+Host test와 cross-compiled artifact는 원본 evidence로 보존돼 있다. 실물 NUCLEO-F446RE runtime은 최종 결과보고서의 condition별 중앙값만 복구됐으며, 원본 UART telemetry와 run별 값은 삭제돼 독립 재계산이 불가능하다. 복구 범위와 결과는 [HARDWARE_REPORT_KO.md](HARDWARE_REPORT_KO.md)에 분리했다.
 
 ## 3. 실제 실행 결과
 
@@ -63,6 +63,18 @@ Artifact 식별값:
 
 GitHub Actions run `32465791909`는 Ubuntu 24.04에서 host test를 수행하고 CPU load 0%, 25%, 50% matrix로 firmware를 cross-build해 모두 성공했다. 로컬 macOS build와 Linux CI가 같은 source에서 artifact를 생성한다는 점까지 확인됐다.
 
+### 3.4 복구된 hardware 보고 중앙값
+
+최종 보고서에는 configured synthetic load 0%, 25%, 50%에서 condition당 3회의 60초 run을 수행했다고 기록돼 있다. 보고 중앙값은 다음과 같다.
+
+| 설정 부하 | Period error rolling p99 | ISR→Task rolling p99 | SPI start→task-resume rolling p99 |
+|---:|---:|---:|---:|
+| 0% | 18 us | 42 us | 91 us |
+| 25% | 24 us | 53 us | 96 us |
+| 50% | 37 us | 71 us | 104 us |
+
+Free heap 42,800B, minimum-ever free heap 42,120B, UART/SPI error 0, button queue drop 0도 모든 condition에서 동일하게 보고됐다. 이 값은 `results/hardware-report-recovery`에 구조화했지만 raw data가 없으므로 run별 분산과 실제 task runtime share는 복원하지 않았다.
+
 ## 4. Firmware 구조 분석
 
 ### Interrupt 경로
@@ -92,4 +104,4 @@ Runtime 측정은 다음 조건을 모두 만족한 capture만 채택한다.
 
 ## 6. 결론
 
-현재 단계에서 firmware source, native metrics logic, telemetry parser, Cortex-M4F build, artifact provenance, 세 가지 CPU load의 CI build가 검증됐다. 실제 board latency 표는 NUCLEO-F446RE에서 flash verify와 60초 raw UART capture를 완료한 뒤 생성해야 한다. 이 경계를 유지해야 cross-build 성공과 hardware timing 측정을 혼동하지 않는다.
+Firmware source, native metrics logic, telemetry parser, Cortex-M4F build, artifact provenance, 세 가지 CPU load의 CI build는 재실행 가능한 evidence로 검증됐다. Hardware 결과는 최종 보고 중앙값까지만 복구됐고 raw capture는 남아 있지 않다. 새 `aggregate_hardware_runs.py`는 이후 raw run에서 분산과 runtime share를 자동 생성하지만 과거 data를 복원한 것으로 간주하지 않는다.
