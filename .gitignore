@@ -1,0 +1,8 @@
+build/
+build-*/
+.cache/
+.DS_Store
+__pycache__/
+*.py[cod]
+results/*
+!results/.gitkeep

@@ -1,0 +1,10 @@
+BOOT,stm32-freertos-observability,board=NUCLEO-F446RE,cpu_load_pct=25,status=UNVERIFIED_ON_HARDWARE
+M,uptime_ms,jitter_p99_us,irq_p99_us,spi_p99_us,i2c_p99_us,free_heap,min_heap,button_drop,uart_err,spi_err,i2c_err
+M,1000,4,0,38,10220,31120,30800,0,0,0,2
+M,2000,5,14,39,10210,31120,30720,0,0,0,4
+M,3000,6,16,40,10230,31120,30720,0,0,0,6
+T,5000,periodic,5000,180,5,1
+T,5000,event,200,190,4,2
+T,5000,spi-dma,800,220,3,2
+T,5000,i2c-probe,400,170,2,2
+T,5000,telemetry,900,330,1,1

@@ -1,0 +1,28 @@
+#ifndef APP_CONFIG_H
+#define APP_CONFIG_H
+
+#include <stdint.h>
+
+#define APP_PERIODIC_TASK_PERIOD_MS 10U
+#define APP_TELEMETRY_PERIOD_MS 1000U
+#define APP_SPI_PERIOD_MS 250U
+#define APP_I2C_PERIOD_MS 500U
+#define APP_BUTTON_DEBOUNCE_MS 50U
+
+#define APP_SPI_LOOPBACK_BYTES 64U
+#define APP_I2C_TARGET_ADDRESS 0x76U
+
+#ifndef APP_CPU_LOAD_PERCENT
+#define APP_CPU_LOAD_PERCENT 25U
+#endif
+
+#if APP_CPU_LOAD_PERCENT > 90U
+#error "APP_CPU_LOAD_PERCENT must be between 0 and 90"
+#endif
+
+/* Connect PB15 (SPI2 MOSI) to PB14 (SPI2 MISO) before enabling this. */
+#ifndef APP_ENABLE_SPI_LOOPBACK
+#define APP_ENABLE_SPI_LOOPBACK 1
+#endif
+
+#endif

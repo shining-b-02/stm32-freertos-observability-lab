@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run host-side tests
+        run: make test
+
+  firmware-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        cpu_load: [0, 25, 50]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi cmake ninja-build
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-gcc.cmake
+          -DCMAKE_BUILD_TYPE=Release
+          -DAPP_CPU_LOAD_PERCENT=${{ matrix.cpu_load }}
+      - name: Build ELF, HEX, and BIN
+        run: cmake --build build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-load-${{ matrix.cpu_load }}
+          path: |
+            build/stm32_freertos_observability.elf
+            build/stm32_freertos_observability.hex
+            build/stm32_freertos_observability.bin

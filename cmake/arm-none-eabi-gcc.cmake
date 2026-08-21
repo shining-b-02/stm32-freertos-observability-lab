@@ -1,0 +1,17 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+set(ARM_GCC_ROOT "$ENV{ARM_GCC_ROOT}" CACHE PATH "Optional Arm GNU Toolchain root")
+if(ARM_GCC_ROOT)
+  set(_ARM_TOOL_HINTS "${ARM_GCC_ROOT}/bin")
+endif()
+
+find_program(CMAKE_C_COMPILER arm-none-eabi-gcc HINTS ${_ARM_TOOL_HINTS} REQUIRED)
+find_program(CMAKE_ASM_COMPILER arm-none-eabi-gcc HINTS ${_ARM_TOOL_HINTS} REQUIRED)
+find_program(CMAKE_AR arm-none-eabi-ar HINTS ${_ARM_TOOL_HINTS} REQUIRED)
+find_program(CMAKE_OBJCOPY arm-none-eabi-objcopy HINTS ${_ARM_TOOL_HINTS} REQUIRED)
+find_program(CMAKE_SIZE arm-none-eabi-size HINTS ${_ARM_TOOL_HINTS} REQUIRED)
+
+set(CMAKE_C_COMPILER_WORKS TRUE)
+set(CMAKE_ASM_COMPILER_WORKS TRUE)
