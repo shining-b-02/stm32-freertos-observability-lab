@@ -6,3 +6,4 @@ __pycache__/
 *.py[cod]
 results/*
 !results/.gitkeep
+!results/build-evidence-macos-arm64-2026-08-21.json

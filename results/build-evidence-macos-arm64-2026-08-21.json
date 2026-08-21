@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "bin": {
+      "file_bytes": 27776,
+      "path": "build/stm32_freertos_observability.bin",
+      "sha256": "2e545e843eb22c29fd1422bca089bdab77e94ed0d5a89e9544af3ba81c3ba5c2"
+    },
+    "elf": {
+      "file_bytes": 173732,
+      "path": "build/stm32_freertos_observability.elf",
+      "sha256": "b2405b42111852b0467ca7c0d1c81e73efd4f91ab3da46db31450c06294aeb2c"
+    },
+    "hex": {
+      "file_bytes": 78173,
+      "path": "build/stm32_freertos_observability.hex",
+      "sha256": "b77a157bb1cefb96ea2f5313209331b3121c95a69f98ea7ce36ac42a2ebaf63b"
+    }
+  },
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.0",
+    "toolchain": "arm-none-eabi-gcc (GCC) 16.2.0"
+  },
+  "gnu_size": {
+    "bss_bytes": 58048,
+    "data_bytes": 104,
+    "text_bytes": 27660,
+    "total_dec_bytes": 85812
+  },
+  "hardware_runtime_verified": false,
+  "measurement_scope": "cross-compiled firmware artifacts",
+  "schema_version": 1
+}

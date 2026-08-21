@@ -1,81 +1,95 @@
 # STM32 FreeRTOS Observability Lab
 
-Instrumented firmware for the NUCLEO-F446RE that measures scheduler jitter, interrupt-to-task latency, DMA completion latency, heap/stack headroom, and per-task runtime instead of stopping at “the firmware ran.”
+NUCLEO-F446RE에서 scheduler jitter, interrupt-to-task latency, DMA completion latency, heap·stack 여유량, task별 runtime을 계측하는 FreeRTOS firmware 프로젝트입니다. 단순히 firmware가 실행되는 데서 끝내지 않고 timing과 resource usage를 UART telemetry로 수집하도록 설계했습니다.
 
-> **Hardware status: `UNVERIFIED_ON_HARDWARE`**
-> Cross-compilation and host-side tests are automated. Flash/run numbers will only be added after they are captured from a physical NUCLEO-F446RE.
+> **보드 검증 상태: `실물 NUCLEO-F446RE에서 flash/run 측정 전`**
+>
+> ARM firmware cross-build와 host-side 테스트는 완료했습니다. Runtime latency는 실물 보드에서 UART 원본 로그를 수집한 뒤에만 hardware 측정값으로 기록합니다.
 
-## Engineering question
+## 기술 질문
 
-> How do synthetic CPU load, interrupt delivery, DMA traffic, and peripheral activity affect deterministic FreeRTOS scheduling and resource headroom on a Cortex-M4F MCU?
+> CPU 부하, interrupt 전달, DMA traffic, peripheral activity가 Cortex-M4F의 FreeRTOS scheduling 결정성과 resource headroom에 어떤 영향을 주는가?
 
-## What the firmware exercises
+## Firmware 구성
 
-- STM32F446RE at 180 MHz using the internal HSI + PLL
-- FreeRTOS preemptive tasks with explicit priorities
-- user-button EXTI ISR → FreeRTOS queue → event task
-- UART2 TX through DMA to the ST-LINK virtual COM port
-- SPI2 full-duplex DMA loopback with data verification
-- I2C1 target probe for an optional BME280 at address `0x76`
-- binary semaphores for DMA completion
-- `vTaskDelayUntil()` scheduling and synthetic 0–90% low-priority CPU load
-- DWT cycle counter for sub-tick latency measurement
-- TIM2 1 MHz counter for FreeRTOS runtime statistics
-- stack high-water marks and current/minimum heap telemetry
+- 내부 HSI + PLL을 사용한 STM32F446RE 180 MHz 동작
+- 명시적인 priority를 가진 FreeRTOS preemptive task
+- user button EXTI ISR → FreeRTOS queue → event task 경로
+- ST-LINK virtual COM port로 전송하는 UART2 TX DMA
+- data verification을 포함한 SPI2 full-duplex DMA loopback
+- 주소 `0x76`의 선택형 BME280 I2C1 probe
+- DMA completion용 binary semaphore
+- `vTaskDelayUntil()` scheduling과 0–90% low-priority CPU 부하
+- sub-tick latency 측정을 위한 DWT cycle counter
+- FreeRTOS runtime statistics를 위한 TIM2 1 MHz counter
+- stack high-water mark와 current/minimum heap telemetry
 
-## Repository evidence status
+## 현재 검증 결과
 
-| Evidence | Status |
+2026-08-21에 macOS ARM64에서 host test와 ARM cross-build를 직접 실행했습니다.
+
+| 검증 항목 | 결과 |
+|---|---:|
+| native C metrics test | 통과 |
+| Python telemetry analyzer test | 2개 통과 |
+| Cortex-M4F ELF/HEX/BIN build | 성공 |
+| `.text` | 27,660 bytes |
+| `.data` | 104 bytes |
+| `.bss` | 58,048 bytes |
+| linker 기준 FLASH 사용량 | 27,776 / 524,288 bytes (5.30%) |
+| linker 기준 RAM 사용량 | 58,144 / 131,072 bytes (44.36%) |
+| GitHub Actions | 성공 |
+
+빌드 증거와 SHA-256은 [`results/build-evidence-macos-arm64-2026-08-21.json`](results/build-evidence-macos-arm64-2026-08-21.json), 설계·자원·남은 runtime 검증 분석은 [`docs/ANALYSIS_REPORT_KO.md`](docs/ANALYSIS_REPORT_KO.md)에 있습니다.
+
+| 실물 보드 증거 | 상태 |
 |---|---|
-| Native metrics unit test | automated |
-| ARM Cortex-M4F ELF/HEX/BIN build | automated |
-| GitHub Actions regression build | automated |
-| ST-LINK flash verification | pending physical board |
-| 60-second UART telemetry capture | pending physical board |
-| button ISR latency samples | pending physical board |
-| SPI DMA loopback error-free run | pending physical board + jumper |
-| I2C ACK measurement | pending physical board + BME280 |
+| ST-LINK flash verification | 보드 연결 후 수행 |
+| 60초 UART telemetry capture | 보드 연결 후 수행 |
+| button ISR latency 30회 이상 | 보드 연결 후 수행 |
+| SPI DMA loopback error-free run | 보드와 jumper 연결 후 수행 |
+| I2C ACK measurement | 보드와 BME280 연결 후 수행 |
 
-No sample telemetry in `tests/` is presented as hardware output.
+`tests/telemetry_sample.csv`는 analyzer regression을 위한 입력 fixture이며 hardware 출력으로 사용하지 않습니다.
 
-## Hardware
+## 필요한 hardware
 
-Required:
+필수:
 
 - NUCLEO-F446RE
-- USB cable matching the board revision
-- one jumper wire from PB15 (SPI2 MOSI) to PB14 (SPI2 MISO)
+- 보드 revision에 맞는 USB cable
+- PB15(SPI2 MOSI)와 PB14(SPI2 MISO)를 연결할 jumper wire 1개
 
-Optional for I2C ACK measurements:
+I2C ACK 측정 시 선택 사항:
 
-- BME280 breakout configured for address `0x76`
+- 주소 `0x76`으로 설정한 BME280 breakout
 
-See [docs/PINOUT.md](docs/PINOUT.md) before connecting anything.
+연결 전 [docs/PINOUT.md](docs/PINOUT.md)를 확인해야 합니다.
 
-## Build
+## Build와 host 검증
 
-Requirements: CMake, Ninja, and `arm-none-eabi-gcc`.
+필요 도구는 CMake, Ninja, `arm-none-eabi-gcc`입니다.
 
 ```bash
 make test
 make build
+make build-evidence
 ```
 
-On macOS, use an Arm GNU Toolchain distribution that includes Newlib. If it is
-not on `PATH`, point CMake at its installation root:
+macOS에서는 Newlib을 포함한 Arm GNU Toolchain이 필요합니다. Toolchain이 `PATH`에 없다면 설치 root를 지정합니다.
 
 ```bash
 ARM_GCC_ROOT=/path/to/arm-gnu-toolchain make build
 ```
 
-Dependencies are pinned and fetched by CMake:
+CMake가 다음 dependency를 고정된 revision으로 가져옵니다.
 
 - CMSIS 5.9.0
 - CMSIS Device F4 v2.6.9
 - STM32F4 HAL v1.8.5
-- FreeRTOS Kernel V11.3.0 using `GCC_ARM_CM4F` and heap_4
+- FreeRTOS Kernel V11.3.0, `GCC_ARM_CM4F`, `heap_4`
 
-Change the synthetic CPU load at configure time:
+CPU 부하는 configure 시점에 바꿀 수 있습니다.
 
 ```bash
 cmake -S . -B build-load50 -G Ninja \
@@ -85,9 +99,9 @@ cmake -S . -B build-load50 -G Ninja \
 cmake --build build-load50
 ```
 
-## Flash and capture
+## Flash와 UART capture
 
-The following operations require a connected board.
+아래 명령은 연결된 실물 보드가 필요합니다.
 
 ```bash
 make flash
@@ -100,36 +114,36 @@ python3 scripts/analyze_telemetry.py \
   --output results/report
 ```
 
-Linux typically exposes the virtual COM port as `/dev/ttyACM0`.
+Linux에서는 virtual COM port가 일반적으로 `/dev/ttyACM0`으로 나타납니다.
 
-## Telemetry
+## Telemetry format
 
-Metric rows are emitted once per second:
+Metric row는 1초마다 출력됩니다.
 
 ```text
 M,uptime_ms,jitter_p99_us,irq_p99_us,spi_p99_us,i2c_p99_us,free_heap,min_heap,button_drop,uart_err,spi_err,i2c_err
 ```
 
-Task rows are emitted every five seconds:
+Task row는 5초마다 출력됩니다.
 
 ```text
 T,uptime_ms,task_name,runtime_us,stack_min_words,priority,state
 ```
 
-The analysis script preserves normalized CSV and produces `summary.json` and `SUMMARY.md`.
+Analyzer는 정규화된 CSV, `summary.json`, `SUMMARY.md`를 생성합니다.
 
-## Experiment matrix
+## 실험 matrix
 
-Run the same 60-second procedure at CPU load 0%, 25%, and 50%. During each run:
+CPU 부하 0%, 25%, 50%에서 동일한 60초 절차를 수행합니다.
 
-1. press the user button at least 30 times;
-2. keep the PB15–PB14 SPI loopback wire connected;
-3. keep the optional BME280 configuration constant;
-4. save raw UART output before analysis;
-5. compare p99 scheduler jitter, p99 ISR-to-task latency, DMA latency, stack, heap, and errors.
+1. user button을 30회 이상 누릅니다.
+2. PB15–PB14 SPI loopback wire를 계속 연결합니다.
+3. BME280 사용 여부와 배선을 모든 condition에서 동일하게 유지합니다.
+4. 분석 전에 raw UART 출력부터 보존합니다.
+5. p99 scheduler jitter, p99 ISR-to-task latency, DMA latency, stack, heap, error counter를 비교합니다.
 
-The full acceptance criteria and validity threats are in [docs/MEASUREMENT_PLAN.md](docs/MEASUREMENT_PLAN.md).
+전체 acceptance criteria와 validity threat는 [docs/MEASUREMENT_PLAN.md](docs/MEASUREMENT_PLAN.md)에 정의했습니다.
 
 ## License
 
-Project-authored code and documentation are MIT licensed. Fetched CMSIS, STM32 HAL, and FreeRTOS dependencies retain their upstream licenses.
+프로젝트에서 작성한 code와 문서는 MIT License를 따릅니다. CMake로 가져오는 CMSIS, STM32 HAL, FreeRTOS는 각 upstream license를 유지합니다.
