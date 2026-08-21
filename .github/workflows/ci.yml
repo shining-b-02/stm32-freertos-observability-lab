@@ -11,8 +11,8 @@ jobs:
   native-tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Run host-side tests
@@ -24,7 +24,7 @@ jobs:
       matrix:
         cpu_load: [0, 25, 50]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install cross toolchain
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi cmake ninja-build
       - name: Configure
@@ -35,7 +35,7 @@ jobs:
           -DAPP_CPU_LOAD_PERCENT=${{ matrix.cpu_load }}
       - name: Build ELF, HEX, and BIN
         run: cmake --build build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: firmware-load-${{ matrix.cpu_load }}
           path: |
